@@ -23,7 +23,15 @@ function loadState() {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const s = JSON.parse(raw);
-      if (s && Array.isArray(s.sports) && s.log) return s;
+      if (s && Array.isArray(s.sports) && s.log) {
+        // Bản cũ lưu mảng môn → chuyển sang dạng đếm số buổi {môn: số buổi}
+        Object.keys(s.log).forEach(k => {
+          if (Array.isArray(s.log[k])) {
+            const o = {}; s.log[k].forEach(id => { o[id] = (o[id] || 0) + 1; }); s.log[k] = o;
+          }
+        });
+        return s;
+      }
     }
   } catch (e) { /* bỏ qua, dùng mặc định */ }
   return { sports: DEFAULT_SPORTS.map(s => ({ ...s })), log: {}, theme: 'green' };
@@ -46,15 +54,19 @@ function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); retu
 let current = today();
 
 // ---------- Logic ----------
-function doneOn(key) { return state.log[key] || []; }
+// Số buổi từng môn trong ngày: {gym: 1, caulong: 2}
+function countsOn(key) { return state.log[key] || {}; }
+// Danh sách môn đã tập trong ngày (theo thứ tự môn)
+function doneOn(key) { const c = countsOn(key); return state.sports.map(s => s.id).filter(id => c[id] > 0); }
 
-function toggle(sportId) {
+function changeCount(sportId, delta) {
   const key = dateKey(current);
-  const list = new Set(doneOn(key));
-  if (list.has(sportId)) list.delete(sportId); else list.add(sportId);
-  if (list.size) state.log[key] = [...list]; else delete state.log[key];
+  const c = { ...countsOn(key) };
+  const n = Math.max(0, Math.min(9, (c[sportId] || 0) + delta));
+  if (n) c[sportId] = n; else delete c[sportId];
+  if (Object.keys(c).length) state.log[key] = c; else delete state.log[key];
   saveState();
-  if (navigator.vibrate) navigator.vibrate(15);
+  if (navigator.vibrate) navigator.vibrate(delta > 0 ? 15 : [10, 40, 10]);
   render();
 }
 
@@ -86,25 +98,43 @@ function render() {
   document.getElementById('nextDay').disabled = diff <= 0;
   document.getElementById('backToday').hidden = diff === 0;
 
-  const done = new Set(doneOn(key));
+  const counts = countsOn(key);
   const grid = document.getElementById('sportGrid');
   grid.innerHTML = '';
-  state.sports.filter(s => !s.hidden).forEach(s => {
-    const b = document.createElement('button');
-    b.className = 'sport' + (done.has(s.id) ? ' done' : '');
+  state.sports.filter(s => !s.hidden || counts[s.id]).forEach(s => {
+    const n = counts[s.id] || 0;
+    const b = document.createElement('div');
+    b.className = 'sport' + (n ? ' done' : '');
+    b.setAttribute('role', 'button');
     b.style.setProperty('--c', s.color);
-    b.setAttribute('aria-pressed', done.has(s.id));
-    b.innerHTML = `<span class="check">${done.has(s.id) ? '✓' : ''}</span>
+    b.setAttribute('aria-label', `${s.name}: ${n} buổi`);
+    b.innerHTML = `<span class="check">${n === 1 ? '✓' : n > 1 ? '×' + n : ''}</span>
                    <span class="icon">${s.icon}</span>
-                   <span class="name"></span>`;
+                   <span class="name"></span>
+                   ${n ? '<button class="minus" aria-label="Bớt một buổi">−</button>' : ''}`;
     b.querySelector('.name').textContent = s.name;
-    b.addEventListener('click', () => toggle(s.id));
+    // Chạm: thêm 1 buổi. Giữ lâu hoặc nút −: bớt 1 buổi.
+    let pressTimer = null, longPressed = false;
+    b.addEventListener('pointerdown', e => {
+      if (e.target.closest('.minus')) return;
+      longPressed = false;
+      pressTimer = setTimeout(() => { longPressed = true; if (n) changeCount(s.id, -1); }, 550);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(pressTimer)));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('click', e => {
+      if (e.target.closest('.minus')) { changeCount(s.id, -1); return; }
+      if (longPressed) return;
+      changeCount(s.id, +1);
+    });
     grid.appendChild(b);
   });
 
-  const n = done.size;
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const kinds = doneOn(key).length;
   document.getElementById('daySummary').textContent =
-    n === 0 ? 'Chạm vào môn bạn đã tập' : `Đã tập ${n} môn 💪`;
+    total === 0 ? 'Chạm vào môn bạn đã tập' :
+    total === kinds ? `Đã tập ${kinds} môn 💪` : `Đã tập ${total} buổi, ${kinds} môn 💪`;
 
   document.querySelector('#streak b').textContent = streak();
 }
@@ -123,10 +153,12 @@ function sportById(id) { return state.sports.find(s => s.id === id); }
 function rangeStats(from, to) {
   const counts = {}; let sessions = 0, days = 0;
   for (let d = new Date(from); d <= to; d = addDays(d, 1)) {
-    const list = doneOn(dateKey(d)).filter(id => sportById(id));
-    if (list.length) days++;
-    sessions += list.length;
-    list.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+    const c = countsOn(dateKey(d)); let any = false;
+    Object.keys(c).forEach(id => {
+      if (!sportById(id) || !(c[id] > 0)) return;
+      any = true; sessions += c[id]; counts[id] = (counts[id] || 0) + c[id];
+    });
+    if (any) days++;
   }
   return { counts, sessions, days };
 }
@@ -143,9 +175,10 @@ function deltaHtml(now, prev) {
   if (diff < 0) return `<small class="down">▼ ${-diff} so với trước</small>`;
   return `<small>= kỳ trước</small>`;
 }
-function chipsHtml(list) {
-  return list.map(id => sportById(id)).filter(Boolean)
-    .map(s => `<span class="chip" style="--c:${s.color}">${s.icon} ${escapeHtml(s.name)}</span>`).join('');
+function chipsHtml(key) {
+  const c = countsOn(key);
+  return doneOn(key).map(id => sportById(id)).filter(Boolean)
+    .map(s => `<span class="chip" style="--c:${s.color}">${s.icon} ${escapeHtml(s.name)}${c[s.id] > 1 ? ` <b>×${c[s.id]}</b>` : ''}</span>`).join('');
 }
 function escapeHtml(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
@@ -165,7 +198,7 @@ function renderReport() {
       const cls = 'weekrow' + (+d === +t ? ' today' : '');
       html += `<button class="${cls}" data-date="${dateKey(d)}">
         <div class="wd"><b>${SHORT_WD[d.getDay()]}</b><small>${fmt(d)}</small></div>
-        <div class="chips">${list.length ? chipsHtml(list) : `<span class="empty">${d > t ? '' : '—'}</span>`}</div>
+        <div class="chips">${list.length ? chipsHtml(dateKey(d)) : `<span class="empty">${d > t ? '' : '—'}</span>`}</div>
       </button>`;
     }
     document.getElementById('nextPeriod').disabled = thisWeek;
@@ -180,10 +213,11 @@ function renderReport() {
     const lead = (from.getDay() + 6) % 7;
     for (let i = 0; i < lead; i++) html += '<div></div>';
     for (let d = new Date(from); d <= to; d = addDays(d, 1)) {
+      const c = countsOn(dateKey(d));
       const list = doneOn(dateKey(d)).map(sportById).filter(Boolean);
       const cls = ['d', list.length ? 'has' : '', +d === +t ? 'today' : '', d > t ? 'future' : ''].join(' ');
       html += `<button class="${cls}" data-date="${dateKey(d)}" ${d > t ? 'disabled' : ''}>${d.getDate()}
-        <span class="icons${list.length > 2 ? ' many' : ''}">${list.map(s => `<i>${s.icon}</i>`).join('')}</span></button>`;
+        <span class="icons${list.length > 2 ? ' many' : ''}">${list.map(s => `<i>${s.icon}${c[s.id] > 1 ? `<sup>${c[s.id]}</sup>` : ''}</i>`).join('')}</span></button>`;
     }
     html += '</div>';
     document.getElementById('nextPeriod').disabled = thisMonth;
@@ -283,6 +317,16 @@ document.addEventListener('visibilitychange', () => {
 applyTheme();
 render();
 
+// Tự cập nhật bản mới: kiểm tra mỗi lần mở app, có bản mới thì tải lại 1 lần
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloaded) { reloaded = true; location.reload(); }
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
+  });
 }
