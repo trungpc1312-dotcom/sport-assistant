@@ -9,13 +9,21 @@ const DEFAULT_SPORTS = [
   { id: 'bongda',    name: 'Bóng đá',          icon: '⚽', color: '#22C55E', hidden: false },
 ];
 
-const THEMES = {
-  green:  '#22C55E',
-  blue:   '#3B82F6',
-  orange: '#F97316',
-  purple: '#8B5CF6',
-  teal:   '#14B8A6',
-};
+// 5 bảng màu thể thao có họa tiết (Trung chọn)
+const THEMES = [
+  { id: 'neon', name: 'Neon tốc độ', desc: 'Vạch chéo tốc độ, xanh chanh', primary: '#84CC16', onPrimary: '#0B0F19', bar: '#0B0F19',
+    hero: 'repeating-linear-gradient(115deg,#0B0F19 0 18px,#A3E635 18px 22px,#0B0F19 22px 40px,#22D3EE 40px 42px)' },
+  { id: 'fire', name: 'Lửa thi đấu', desc: 'Đỏ chuyển cam, mũi tên', primary: '#EA580C', onPrimary: '#FFFFFF', bar: '#DC2626',
+    hero: 'linear-gradient(135deg,rgba(255,255,255,.18) 25%,transparent 25%) 0 0/28px 28px,linear-gradient(225deg,rgba(255,255,255,.18) 25%,transparent 25%) 0 0/28px 28px,linear-gradient(90deg,#DC2626,#F97316)' },
+  { id: 'ocean', name: 'Đại dương', desc: 'Sóng nước xanh biển', primary: '#0284C7', onPrimary: '#FFFFFF', bar: '#075985',
+    hero: 'radial-gradient(circle at 50% 120%,transparent 14px,rgba(255,255,255,.35) 15px 17px,transparent 18px) 0 0/36px 18px,linear-gradient(180deg,#0284C7,#075985)' },
+  { id: 'steel', name: 'Thép phòng gym', desc: 'Vân carbon, nhấn cam', primary: '#F97316', onPrimary: '#FFFFFF', bar: '#1E293B',
+    hero: 'linear-gradient(45deg,#273449 25%,transparent 25%,transparent 75%,#273449 75%) 0 0/12px 12px,linear-gradient(45deg,#273449 25%,transparent 25%,transparent 75%,#273449 75%) 6px 6px/12px 12px,#1E293B' },
+  { id: 'gold', name: 'Vàng vô địch', desc: 'Vàng huy chương, kim cương', primary: '#CA8A04', onPrimary: '#FFFFFF', bar: '#111827',
+    hero: 'linear-gradient(45deg,transparent 40%,rgba(250,204,21,.35) 40% 60%,transparent 60%) 0 0/22px 22px,linear-gradient(-45deg,transparent 40%,rgba(250,204,21,.35) 40% 60%,transparent 60%) 0 0/22px 22px,linear-gradient(135deg,#111827,#3f2f05)' },
+];
+const SPORT_ICONS = ['🏋️','🩺','🏸','⚽','🏃','🚴','🏊','🧘','🎾','🏓','🏀','🏐','🥊','🥋','⛳','🤸','🧗','⛹️','🏒','🥾','🛹','🏄','🚣','💪'];
+const SPORT_COLORS = ['#F97316','#14B8A6','#8B5CF6','#22C55E','#3B82F6','#EF4444','#EAB308','#EC4899','#06B6D4','#84CC16','#6366F1','#64748B','#A855F7','#F43F5E','#0EA5E9','#D97706'];
 
 // ---------- Lưu trữ ----------
 function loadState() {
@@ -34,7 +42,7 @@ function loadState() {
       }
     }
   } catch (e) { /* bỏ qua, dùng mặc định */ }
-  return { sports: DEFAULT_SPORTS.map(s => ({ ...s })), log: {}, theme: 'green' };
+  return { sports: DEFAULT_SPORTS.map(s => ({ ...s })), log: {}, theme: 'neon' };
 }
 function saveState() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -80,10 +88,13 @@ function streak() {
 }
 
 // ---------- Hiển thị ----------
+function currentTheme() { return THEMES.find(t => t.id === state.theme) || THEMES[0]; }
 function applyTheme() {
-  const c = THEMES[state.theme] || THEMES.green;
-  document.documentElement.style.setProperty('--primary', c);
-  document.querySelector('meta[name=theme-color]').setAttribute('content', c);
+  const t = currentTheme(), r = document.documentElement.style;
+  r.setProperty('--primary', t.primary);
+  r.setProperty('--on-primary', t.onPrimary);
+  r.setProperty('--hero', t.hero);
+  document.querySelector('meta[name=theme-color]').setAttribute('content', t.bar);
 }
 
 function render() {
@@ -280,8 +291,105 @@ function showScreen(name) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
   document.getElementById('gearBtn').classList.toggle('active', name === 'settings');
   if (name === 'report') renderReport();
+  if (name === 'settings') renderSettings();
   document.querySelector('main').scrollTop = 0;
 }
+
+
+// ---------- Cài đặt ----------
+function renderSettings() {
+  document.getElementById('themeList').innerHTML = THEMES.map(t => `
+    <button class="theme${t.id === currentTheme().id ? ' active' : ''}" data-theme="${t.id}">
+      <span class="sw" style="background:${t.hero}"></span>
+      <span><b>${t.name}</b><small>${t.desc}</small></span>
+      <span class="tick">${t.id === currentTheme().id ? '✓' : ''}</span>
+    </button>`).join('');
+  document.querySelectorAll('.theme').forEach(b => b.addEventListener('click', () => {
+    state.theme = b.dataset.theme; saveState(); applyTheme(); renderSettings();
+  }));
+
+  document.getElementById('sportList').innerHTML = state.sports.map((s, i) => `
+    <button class="srow${s.hidden ? ' off' : ''}" data-i="${i}" style="--c:${s.color}">
+      <span class="ic">${s.icon}</span>
+      <span class="nm">${escapeHtml(s.name)}${s.hidden ? ' <span class="tag">· đang ẩn</span>' : ''}</span>
+      <span class="edit">✏️</span>
+    </button>`).join('');
+  document.querySelectorAll('.srow').forEach(b => b.addEventListener('click', () => openSportDialog(+b.dataset.i)));
+
+  const days = Object.keys(state.log).length;
+  const sessions = Object.values(state.log).reduce((a, c) => a + Object.values(c).reduce((x, y) => x + y, 0), 0);
+  document.getElementById('dataInfo').textContent = days
+    ? `Đang lưu ${sessions} buổi tập trong ${days} ngày.` : 'Chưa có dữ liệu tập.';
+}
+
+let editIndex = -1, pickIcon = '', pickColor = '';
+function openSportDialog(i) {
+  editIndex = i;
+  const s = i >= 0 ? state.sports[i] : null;
+  pickIcon = s ? s.icon : SPORT_ICONS[4];
+  pickColor = s ? s.color : SPORT_COLORS[4];
+  document.getElementById('dlgTitle').textContent = s ? 'Sửa môn' : 'Thêm môn';
+  document.getElementById('sportName').value = s ? s.name : '';
+  const hideBtn = document.getElementById('hideSport');
+  hideBtn.hidden = !s;
+  if (s) hideBtn.textContent = s.hidden ? 'Hiện lại' : 'Ẩn môn';
+  drawPickers();
+  document.getElementById('sportDialog').showModal();
+}
+function drawPickers() {
+  const icons = SPORT_ICONS.includes(pickIcon) ? SPORT_ICONS : [pickIcon, ...SPORT_ICONS];
+  document.getElementById('iconPick').innerHTML = icons.map(ic =>
+    `<button type="button" class="${ic === pickIcon ? 'sel' : ''}" data-v="${ic}">${ic}</button>`).join('');
+  document.getElementById('colorPick').innerHTML = SPORT_COLORS.map(c =>
+    `<button type="button" class="${c === pickColor ? 'sel' : ''}" data-v="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('');
+  document.querySelectorAll('#iconPick button').forEach(b => b.addEventListener('click', () => { pickIcon = b.dataset.v; drawPickers(); }));
+  document.querySelectorAll('#colorPick button').forEach(b => b.addEventListener('click', () => { pickColor = b.dataset.v; drawPickers(); }));
+}
+document.getElementById('addSport').addEventListener('click', () => openSportDialog(-1));
+document.getElementById('cancelSport').addEventListener('click', () => document.getElementById('sportDialog').close());
+document.getElementById('hideSport').addEventListener('click', () => {
+  const s = state.sports[editIndex]; if (!s) return;
+  s.hidden = !s.hidden; saveState();
+  document.getElementById('sportDialog').close(); renderSettings(); render();
+});
+document.getElementById('sportForm').addEventListener('submit', () => {
+  const name = document.getElementById('sportName').value.trim();
+  if (!name) return;
+  if (editIndex >= 0) {
+    // Đổi tên/icon/màu: dữ liệu cũ gắn theo mã môn nên tự cập nhật ở mọi nơi
+    Object.assign(state.sports[editIndex], { name, icon: pickIcon, color: pickColor });
+  } else {
+    state.sports.push({ id: 's' + Date.now().toString(36), name, icon: pickIcon, color: pickColor, hidden: false });
+  }
+  saveState(); renderSettings(); render();
+});
+
+// Sao lưu / khôi phục
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const data = JSON.stringify({ app: 'sport-assistant', version: 1, exportedAt: new Date().toISOString(), ...state }, null, 2);
+  const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = `sport-assistant-${dateKey(today())}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || !Array.isArray(d.sports) || typeof d.log !== 'object') throw new Error('sai định dạng');
+    const days = Object.keys(d.log).length;
+    if (!confirm(`Khôi phục ${days} ngày tập từ file này? Dữ liệu hiện tại trên máy sẽ được thay thế.`)) return;
+    state.sports = d.sports; state.log = d.log; state.theme = d.theme || state.theme;
+    saveState();
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    location.reload();
+  } catch (err) {
+    alert('File không hợp lệ. Hãy chọn file .json được sao lưu từ Sport Assistant.');
+  }
+});
 
 // ---------- Sự kiện ----------
 document.getElementById('prevDay').addEventListener('click', () => { current = addDays(current, -1); render(); });
