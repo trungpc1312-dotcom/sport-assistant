@@ -12,7 +12,10 @@
 <body>
   <header class="topbar">
     <h1>Sport Assistant</h1>
-    <div class="streak" id="streak" title="Chuỗi ngày tập liên tiếp">🔥 <b>0</b></div>
+    <div class="top-right">
+      <div class="streak" id="streak" title="Chuỗi ngày tập liên tiếp">🔥 <b>0</b></div>
+      <button class="gear" id="gearBtn" aria-label="Cài đặt">⚙️</button>
+    </div>
   </header>
 
   <main>
@@ -31,11 +34,23 @@
       <button class="link" id="backToday" hidden>↩ Về hôm nay</button>
     </section>
 
-    <section class="screen" id="screen-week">
-      <div class="soon"><div class="soon-icon">📅</div><p>Màn hình Tuần sẽ có ở giai đoạn 2</p></div>
-    </section>
-    <section class="screen" id="screen-month">
-      <div class="soon"><div class="soon-icon">🗓️</div><p>Màn hình Tháng sẽ có ở giai đoạn 2</p></div>
+    <!-- Báo cáo -->
+    <section class="screen" id="screen-report">
+      <div class="seg" role="tablist">
+        <button class="seg-btn active" data-mode="week">Tuần</button>
+        <button class="seg-btn" data-mode="month">Tháng</button>
+      </div>
+      <div class="daynav">
+        <button class="navbtn" id="prevPeriod" aria-label="Trước">‹</button>
+        <div class="daylabel">
+          <div class="dayname" id="periodName"></div>
+          <div class="daydate" id="periodSub"></div>
+        </div>
+        <button class="navbtn" id="nextPeriod" aria-label="Sau">›</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="card" id="periodView"></div>
+      <div class="card" id="sportBars"></div>
     </section>
     <section class="screen" id="screen-settings">
       <div class="soon"><div class="soon-icon">⚙️</div><p>Cài đặt sẽ có ở giai đoạn 3</p></div>
@@ -44,9 +59,7 @@
 
   <nav class="tabbar">
     <button class="tab active" data-screen="today"><span>✅</span>Hôm nay</button>
-    <button class="tab" data-screen="week"><span>📅</span>Tuần</button>
-    <button class="tab" data-screen="month"><span>🗓️</span>Tháng</button>
-    <button class="tab" data-screen="settings"><span>⚙️</span>Cài đặt</button>
+    <button class="tab" data-screen="report"><span>📊</span>Báo cáo</button>
   </nav>
 
   <script src="app.js"></script>
