@@ -196,7 +196,7 @@ function deltaHtml(now, prev) {
   const diff = now - prev;
   if (diff > 0) return `<small class="up">▲ ${diff} so với trước</small>`;
   if (diff < 0) return `<small class="down">▼ ${-diff} so với trước</small>`;
-  return `<small>= kỳ trước</small>`;
+  return `<small>bằng kỳ trước</small>`;
 }
 function chipsHtml(key) {
   const c = countsOn(key);
@@ -247,7 +247,10 @@ function renderReport() {
   }
 
   const end = to > t ? t : to;
-  const cur = rangeStats(from, end), prev = rangeStats(prevFrom, prevTo);
+  // So với cùng số ngày của kỳ trước (tuần/tháng đang dở thì so cho công bằng)
+  const elapsed = Math.round((end - from) / 86400000);
+  const prevEnd = addDays(prevFrom, elapsed) < prevTo ? addDays(prevFrom, elapsed) : prevTo;
+  const cur = rangeStats(from, end), prev = rangeStats(prevFrom, prevEnd);
   const total = Math.round((to - from) / 86400000) + 1;
   document.getElementById('stats').innerHTML = `
     <div class="stat"><b>${cur.sessions}</b><small>buổi tập</small><br>${deltaHtml(cur.sessions, prev.sessions)}</div>
@@ -338,8 +341,9 @@ let editIndex = -1, pickIcon = '', pickColor = '';
 function openSportDialog(i) {
   editIndex = i;
   const s = i >= 0 ? state.sports[i] : null;
-  pickIcon = s ? s.icon : SPORT_ICONS[4];
-  pickColor = s ? s.color : SPORT_COLORS[4];
+  // Môn mới: gợi ý icon và màu chưa dùng để các môn dễ phân biệt
+  pickIcon = s ? s.icon : (SPORT_ICONS.find(ic => !state.sports.some(x => x.icon === ic)) || SPORT_ICONS[4]);
+  pickColor = s ? s.color : (SPORT_COLORS.find(c => !state.sports.some(x => x.color === c)) || SPORT_COLORS[4]);
   document.getElementById('dlgTitle').textContent = s ? 'Sửa môn' : 'Thêm môn';
   document.getElementById('sportName').value = s ? s.name : '';
   const hideBtn = document.getElementById('hideSport');
