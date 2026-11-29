@@ -183,7 +183,7 @@ function renderReport() {
       const list = doneOn(dateKey(d)).map(sportById).filter(Boolean);
       const cls = ['d', list.length ? 'has' : '', +d === +t ? 'today' : '', d > t ? 'future' : ''].join(' ');
       html += `<button class="${cls}" data-date="${dateKey(d)}" ${d > t ? 'disabled' : ''}>${d.getDate()}
-        <span class="dots">${list.map(s => `<i class="dot" style="--c:${s.color}"></i>`).join('')}</span></button>`;
+        <span class="icons${list.length > 2 ? ' many' : ''}">${list.map(s => `<i>${s.icon}</i>`).join('')}</span></button>`;
     }
     html += '</div>';
     document.getElementById('nextPeriod').disabled = thisMonth;

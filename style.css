@@ -137,18 +137,20 @@ main { flex: 1; overflow-y: auto; padding: 0 16px 110px; }
 }
 .empty { color: var(--muted); font-size: 14px; }
 
-.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 6px 0; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin: 0 -8px; padding: 6px 0; }
 .cal .h { text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 700; padding: 4px 0; }
 .cal .d {
-  aspect-ratio: 1 / 1.1; border-radius: 12px;
+  aspect-ratio: 1 / 1.25; border-radius: 12px;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-  padding-top: 6px; gap: 4px; font-size: 15px;
+  padding-top: 5px; gap: 3px; font-size: 14px;
 }
 .cal .d.has { background: color-mix(in srgb, var(--primary) 14%, transparent); font-weight: 700; }
 .cal .d.today { outline: 2px solid var(--primary); }
 .cal .d.future { opacity: .35; }
-.dots { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; max-width: 34px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.icons { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 1px 2px; line-height: 1; }
+.icons i { font-style: normal; font-size: 16px; }
+.icons:has(i:only-child) { grid-template-columns: auto; }
+.icons:has(i:only-child) i { font-size: 20px; }
 
 .bar { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
 .bar .lbl { width: 128px; flex: none; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
