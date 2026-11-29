@@ -11,15 +11,25 @@ const DEFAULT_SPORTS = [
 
 // 5 bảng màu thể thao có họa tiết (Trung chọn)
 const THEMES = [
-  { id: 'neon', name: 'Neon tốc độ', desc: 'Vạch chéo tốc độ, xanh chanh', primary: '#84CC16', onPrimary: '#0B0F19', bar: '#0B0F19',
+  { id: 'neon', name: 'Neon tốc độ', desc: 'Nền đêm, vạch chéo xanh chanh', primary: '#A3E635', onPrimary: '#0B0F19', bar: '#0B0F19',
+    bg: '#0B0F19', card: '#131B2B', line: '#22304A', text: '#F1F5F9', muted: '#8DA0BC',
+    bgpat: 'repeating-linear-gradient(115deg,transparent 0 46px,rgba(163,230,53,.06) 46px 48px,transparent 48px 92px,rgba(34,211,238,.05) 92px 93px)',
     hero: 'repeating-linear-gradient(115deg,#0B0F19 0 18px,#A3E635 18px 22px,#0B0F19 22px 40px,#22D3EE 40px 42px)' },
-  { id: 'fire', name: 'Lửa thi đấu', desc: 'Đỏ chuyển cam, mũi tên', primary: '#EA580C', onPrimary: '#FFFFFF', bar: '#DC2626',
+  { id: 'fire', name: 'Lửa thi đấu', desc: 'Nền kem ấm, đỏ cam rực', primary: '#EA580C', onPrimary: '#FFFFFF', bar: '#DC2626',
+    bg: '#FFF3EA', card: '#FFFFFF', line: '#FBD5BC', text: '#3B1206', muted: '#A1532E',
+    bgpat: 'linear-gradient(135deg,rgba(234,88,12,.06) 25%,transparent 25%) 0 0/36px 36px,linear-gradient(225deg,rgba(234,88,12,.06) 25%,transparent 25%) 0 0/36px 36px',
     hero: 'linear-gradient(135deg,rgba(255,255,255,.18) 25%,transparent 25%) 0 0/28px 28px,linear-gradient(225deg,rgba(255,255,255,.18) 25%,transparent 25%) 0 0/28px 28px,linear-gradient(90deg,#DC2626,#F97316)' },
-  { id: 'ocean', name: 'Đại dương', desc: 'Sóng nước xanh biển', primary: '#0284C7', onPrimary: '#FFFFFF', bar: '#075985',
+  { id: 'ocean', name: 'Đại dương', desc: 'Nền xanh nước mát, sóng nhẹ', primary: '#0284C7', onPrimary: '#FFFFFF', bar: '#075985',
+    bg: '#E9F8FD', card: '#FFFFFF', line: '#BDE6F6', text: '#0B3B5A', muted: '#3D7EA6',
+    bgpat: 'radial-gradient(circle at 50% 120%,transparent 20px,rgba(2,132,199,.08) 21px 23px,transparent 24px) 0 0/52px 26px',
     hero: 'radial-gradient(circle at 50% 120%,transparent 14px,rgba(255,255,255,.35) 15px 17px,transparent 18px) 0 0/36px 18px,linear-gradient(180deg,#0284C7,#075985)' },
-  { id: 'steel', name: 'Thép phòng gym', desc: 'Vân carbon, nhấn cam', primary: '#F97316', onPrimary: '#FFFFFF', bar: '#1E293B',
+  { id: 'steel', name: 'Thép phòng gym', desc: 'Xám thép vân carbon, nhấn cam', primary: '#F97316', onPrimary: '#FFFFFF', bar: '#1E293B',
+    bg: '#151C28', card: '#1F2937', line: '#334155', text: '#E5E7EB', muted: '#94A3B8',
+    bgpat: 'linear-gradient(45deg,rgba(255,255,255,.025) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.025) 75%) 0 0/14px 14px,linear-gradient(45deg,rgba(255,255,255,.025) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.025) 75%) 7px 7px/14px 14px',
     hero: 'linear-gradient(45deg,#273449 25%,transparent 25%,transparent 75%,#273449 75%) 0 0/12px 12px,linear-gradient(45deg,#273449 25%,transparent 25%,transparent 75%,#273449 75%) 6px 6px/12px 12px,#1E293B' },
-  { id: 'gold', name: 'Vàng vô địch', desc: 'Vàng huy chương, kim cương', primary: '#CA8A04', onPrimary: '#FFFFFF', bar: '#111827',
+  { id: 'gold', name: 'Vàng vô địch', desc: 'Đen sang trọng, vàng huy chương', primary: '#EAB308', onPrimary: '#111111', bar: '#0C0A05',
+    bg: '#0C0A05', card: '#1A160B', line: '#3A3016', text: '#FDF6D8', muted: '#B8A46A',
+    bgpat: 'linear-gradient(45deg,transparent 46%,rgba(234,179,8,.07) 46% 54%,transparent 54%) 0 0/40px 40px,linear-gradient(-45deg,transparent 46%,rgba(234,179,8,.07) 46% 54%,transparent 54%) 0 0/40px 40px',
     hero: 'linear-gradient(45deg,transparent 40%,rgba(250,204,21,.35) 40% 60%,transparent 60%) 0 0/22px 22px,linear-gradient(-45deg,transparent 40%,rgba(250,204,21,.35) 40% 60%,transparent 60%) 0 0/22px 22px,linear-gradient(135deg,#111827,#3f2f05)' },
 ];
 const SPORT_ICONS = ['🏋️','🩺','🏸','⚽','🏃','🚴','🏊','🧘','🎾','🏓','🏀','🏐','🥊','🥋','⛳','🤸','🧗','⛹️','🏒','🥾','🛹','🏄','🚣','💪'];
@@ -94,6 +104,8 @@ function applyTheme() {
   r.setProperty('--primary', t.primary);
   r.setProperty('--on-primary', t.onPrimary);
   r.setProperty('--hero', t.hero);
+  ['bg', 'card', 'line', 'text', 'muted', 'bgpat'].forEach(k => r.setProperty('--' + k, t[k]));
+  document.documentElement.style.colorScheme = ['fire', 'ocean'].includes(t.id) ? 'light' : 'dark';
   document.querySelector('meta[name=theme-color]').setAttribute('content', t.bar);
 }
 

@@ -19,7 +19,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
 body {
-  background: var(--bg);
+  background: var(--bgpat, none) fixed, var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   display: flex; flex-direction: column;
@@ -248,3 +248,11 @@ dialog h3 { margin: 0 0 12px; font-size: 19px; }
 .pick-colors button { aspect-ratio: 1; border-radius: 50%; background: var(--c); border: 3px solid transparent; }
 .pick-colors button.sel { border-color: var(--text); }
 .dlg-actions { display: grid; grid-template-columns: auto 1fr auto auto; gap: 6px; align-items: center; margin-top: 18px; }
+
+/* Theme phủ toàn giao diện */
+.tabbar { background: var(--card); box-shadow: 0 -4px 14px rgba(0,0,0,.12); border-top: 2px solid color-mix(in srgb, var(--primary) 45%, var(--line)); }
+.sport:not(.done) { border-color: color-mix(in srgb, var(--primary) 22%, var(--line)); }
+.navbtn { color: var(--text); }
+.stat b, .dayname { color: var(--text); }
+.daydate { color: var(--muted); }
+.theme .sw { box-shadow: inset 0 0 0 1px rgba(127,127,127,.25); }
