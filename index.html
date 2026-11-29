@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#22C55E">
+  <title>Sport Assistant</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Sport Assistant</h1>
+    <div class="streak" id="streak" title="Chuỗi ngày tập liên tiếp">🔥 <b>0</b></div>
+  </header>
+
+  <main>
+    <!-- Hôm nay -->
+    <section class="screen active" id="screen-today">
+      <div class="daynav">
+        <button class="navbtn" id="prevDay" aria-label="Ngày trước">‹</button>
+        <div class="daylabel">
+          <div class="dayname" id="dayName">Hôm nay</div>
+          <div class="daydate" id="dayDate"></div>
+        </div>
+        <button class="navbtn" id="nextDay" aria-label="Ngày sau">›</button>
+      </div>
+      <div class="grid" id="sportGrid"></div>
+      <p class="summary" id="daySummary"></p>
+      <button class="link" id="backToday" hidden>↩ Về hôm nay</button>
+    </section>
+
+    <section class="screen" id="screen-week">
+      <div class="soon"><div class="soon-icon">📅</div><p>Màn hình Tuần sẽ có ở giai đoạn 2</p></div>
+    </section>
+    <section class="screen" id="screen-month">
+      <div class="soon"><div class="soon-icon">🗓️</div><p>Màn hình Tháng sẽ có ở giai đoạn 2</p></div>
+    </section>
+    <section class="screen" id="screen-settings">
+      <div class="soon"><div class="soon-icon">⚙️</div><p>Cài đặt sẽ có ở giai đoạn 3</p></div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-screen="today"><span>✅</span>Hôm nay</button>
+    <button class="tab" data-screen="week"><span>📅</span>Tuần</button>
+    <button class="tab" data-screen="month"><span>🗓️</span>Tháng</button>
+    <button class="tab" data-screen="settings"><span>⚙️</span>Cài đặt</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
