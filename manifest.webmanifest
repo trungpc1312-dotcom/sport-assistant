@@ -1,6 +1,6 @@
 {
   "name": "Sport Assistant",
-  "short_name": "Sport",
+  "short_name": "Sport Assistant",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
